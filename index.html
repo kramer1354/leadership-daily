@@ -667,7 +667,7 @@ const QUOTES = [
 const CHALLENGES=["Thank someone whose work often goes unnoticed.", "Ask one person, 'What can I do to help you succeed today?'", "Listen for two full minutes without interrupting.", "Give specific, sincere praise to a teammate.", "Write down your top priority before checking email.", "Admit one small mistake and fix it promptly.", "Invite a quiet voice into the conversation.", "Do one task you've been avoiding for ten minutes.", "Send an encouraging note to someone who needs it.", "Ask a better question instead of giving a quick answer.", "Recognize effort, not just results.", "Take a short walk and reflect on your purpose.", "Share credit publicly with someone who earned it.", "Learn one new thing about a colleague.", "Replace one complaint with a proposed solution.", "Make a decision you've been postponing.", "Check in on someone who seems stretched thin.", "Read for fifteen minutes to grow your mind.", "Apologize where an apology is owed.", "Set one clear goal for tomorrow before you leave.", "Offer help before you're asked.", "Say no to one distraction that doesn't serve your mission.", "Ask for honest feedback and simply listen.", "Encourage someone to take a healthy risk.", "Clean up one small mess—physical or digital.", "Tell your team the 'why' behind today's work.", "Be fully present in your next conversation—phone away.", "Celebrate a small win with someone.", "Write a thank-you note by hand.", "Forgive a slight and move forward with grace.", "Lead with intention: choose one word for today and live it."];
 const HISTORY_KEY='leadershipDailyHistory';
 const MAX_HISTORY=40;
-let current=null;
+let current=null;let currentIdx=null;
 function getHistory(){try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY));return Array.isArray(h)?h:[]}catch(e){return[]}}
 function saveHistory(h){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(h.slice(-MAX_HISTORY)))}catch(e){}}
 function pickQuote(){
@@ -676,10 +676,12 @@ function pickQuote(){
   if(pool.length===0){history=[];pool=QUOTES.map((q,i)=>i)}
   const idx=pool[Math.floor(Math.random()*pool.length)];
   history.push(idx);saveHistory(history);
-  return QUOTES[idx];
+  currentIdx=idx;return QUOTES[idx];
 }
 function showQuote(){
-  current=pickQuote();
+  const m=location.hash.match(/q=(\d+)/);
+  if(m&&QUOTES[+m[1]]){currentIdx=+m[1];current=QUOTES[currentIdx];history.replaceState(null,'',location.pathname);}
+  else current=pickQuote();
   const card=document.getElementById('card');
   document.getElementById('category').textContent=current.category;
   document.getElementById('quote').textContent=current.text;
@@ -699,9 +701,9 @@ document.getElementById('share').addEventListener('click',async()=>{
   const text='\u201C'+current.text+'\u201D — '+current.author+'\n\nTHE LEADERSHIP DAILY';
   const toast=document.getElementById('toast');
   if(navigator.share){
-    try{await navigator.share({title:'THE LEADERSHIP DAILY',text:text,url:location.href})}catch(e){/* user cancelled */}
+    try{await navigator.share({title:'THE LEADERSHIP DAILY',text:text,url:location.origin+location.pathname+'#q='+currentIdx})}catch(e){/* user cancelled */}
   }else if(navigator.clipboard&&navigator.clipboard.writeText){
-    try{await navigator.clipboard.writeText(text+'\n'+location.href);toast.textContent='Quote copied — paste it anywhere to share.'}
+    try{await navigator.clipboard.writeText(text+'\n'+location.origin+location.pathname+'#q='+currentIdx);toast.textContent='Quote copied — paste it anywhere to share.'}
     catch(e){toast.textContent='Copy not available in this browser.'}
   }else{toast.textContent='Sharing is not available in this browser.'}
 });
