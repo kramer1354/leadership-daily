@@ -679,7 +679,7 @@ function pickQuote(){
   currentIdx=idx;return QUOTES[idx];
 }
 function showQuote(){
-  const m=location.hash.match(/q=(\d+)/);
+  const m=(location.search+location.hash).match(/q=(\d+)/);
   if(m&&QUOTES[+m[1]]){currentIdx=+m[1];current=QUOTES[currentIdx];history.replaceState(null,'',location.pathname);}
   else current=pickQuote();
   const card=document.getElementById('card');
@@ -701,9 +701,9 @@ document.getElementById('share').addEventListener('click',async()=>{
   const text='\u201C'+current.text+'\u201D — '+current.author+'\n\nTHE LEADERSHIP DAILY';
   const toast=document.getElementById('toast');
   if(navigator.share){
-    try{await navigator.share({title:'THE LEADERSHIP DAILY',text:text,url:location.origin+location.pathname+'#q='+currentIdx})}catch(e){/* user cancelled */}
+    try{await navigator.share({title:'THE LEADERSHIP DAILY',text:text,url:location.origin+location.pathname+'?q='+currentIdx})}catch(e){/* user cancelled */}
   }else if(navigator.clipboard&&navigator.clipboard.writeText){
-    try{await navigator.clipboard.writeText(text+'\n'+location.origin+location.pathname+'#q='+currentIdx);toast.textContent='Quote copied — paste it anywhere to share.'}
+    try{await navigator.clipboard.writeText(text+'\n'+location.origin+location.pathname+'?q='+currentIdx);toast.textContent='Quote copied — paste it anywhere to share.'}
     catch(e){toast.textContent='Copy not available in this browser.'}
   }else{toast.textContent='Sharing is not available in this browser.'}
 });
